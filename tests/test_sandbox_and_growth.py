@@ -7,6 +7,7 @@ if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
 from app.engine import run_audit
+from app.growth.lead_hunter import _is_production_finding
 from app.growth.outreach_gen import generate_outreach_email
 
 
@@ -49,7 +50,16 @@ def test_outreach_email_generation_masks_secrets():
     }
     email_md = generate_outreach_email(mock_lead)
     assert "Hi Alex," in email_md
+    assert "Quick note on OpenAI / LLM API Key in server.py (line 12)" in email_md
     assert "founder/cool-mcp-server" in email_md
     assert "server.py:12" in email_md
     assert "sk-p****1234" in email_md
     assert "didn't open a public GitHub issue" in email_md
+
+
+def test_production_path_filter_excludes_tests_and_benchmarks():
+    assert _is_production_finding("osint_mcp/case_tools.py") is True
+    assert _is_production_finding("src/app/db.py") is True
+    assert _is_production_finding("tests/test_skm.py") is False
+    assert _is_production_finding("benchmarks/bird_minidev_2026.py") is False
+    assert _is_production_finding("examples/demo.py") is False

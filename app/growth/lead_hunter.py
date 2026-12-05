@@ -105,6 +105,14 @@ def _extract_git_commit_author(repo_dir: str) -> Dict[str, Optional[str]]:
     return {"name": None, "email": None}
 
 
+NON_PROD_PATH_PARTS = ("tests/", "test/", "benchmarks/", "examples/", "fixtures/", "tests\\", "test\\", "benchmarks\\", "examples\\", "fixtures\\")
+
+
+def _is_production_finding(file_path: str) -> bool:
+    norm = file_path.lower().lstrip("./\\")
+    return not any(norm.startswith(p) or f"/{p}" in norm or f"\\{p}" in norm for p in NON_PROD_PATH_PARTS)
+
+
 async def clone_and_audit_sandbox(repo: Dict[str, Any], use_ai: bool = False) -> Optional[Dict[str, Any]]:
     """Клонирует репозиторий в песочницу (--depth 1, без хуков) и запускает статический аудит."""
     clone_url = repo.get("clone_url")
@@ -142,7 +150,9 @@ async def clone_and_audit_sandbox(repo: Dict[str, Any], use_ai: bool = False) ->
 
             report = await run_audit(tmpdir, use_ai=use_ai)
             high_crit = [
-                f for f in report.findings if f.severity.value in {"CRITICAL", "HIGH"}
+                f
+                for f in report.findings
+                if f.severity.value in {"CRITICAL", "HIGH"} and _is_production_finding(f.file_path)
             ]
             if not high_crit:
                 return None

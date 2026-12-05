@@ -14,7 +14,7 @@ def generate_outreach_email(lead: Dict[str, Any]) -> str:
     snippet = top_finding.get("snippet", "")
     patch = top_finding.get("suggested_patch", "")
 
-    subject = f"Quick security heads-up on {repo_name} ({title})"
+    subject = f"Quick note on {title} in {top_finding['file_path']} (line {top_finding['line']})"
 
     sev = str(top_finding["severity"]).replace("Severity.", "")
     body = f"""### Target: `{repo_name}`
