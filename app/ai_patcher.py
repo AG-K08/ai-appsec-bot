@@ -6,20 +6,20 @@ import httpx
 from app.models import Finding
 
 DETERMINISTIC_PATCH_HINTS: Dict[str, str] = {
-    "SEC001": "Удалите AWS-ключ из кода, отзовите его в IAM и используйте os.getenv('AWS_ACCESS_KEY_ID').",
-    "SEC002": "Отзовите GitHub-токен в настройках аккаунта и передавайте его через Secrets / os.getenv('GITHUB_TOKEN').",
-    "SEC003": "Удалите OpenAI/LLM ключ из кода и используйте os.getenv('OPENAI_API_KEY').",
-    "SEC004": "Удалите Google/Gemini ключ из кода и используйте os.getenv('GEMINI_API_KEY').",
-    "SEC005": "Вынесите приватный ключ из репозитория в защищённое хранилище секретов.",
-    "SEC006": "Перевыпустите токен через @BotFather и храните его в .env / os.getenv('BOT_TOKEN').",
-    "SEC007": "Перенесите секретное значение в переменные окружения (.env).",
-    "SAST001": "Замените eval()/exec() на ast.literal_eval() или явный маппинг разрешённых операций.",
-    "SAST002": "Замените pickle.loads() на безопасную сериализацию json.loads().",
-    "SAST003": "Замените yaml.load(...) на yaml.safe_load(...).",
-    "SAST004": "Уберите shell=True и передавайте аргументы списком: subprocess.run(['cmd', arg], shell=False).",
-    "SAST005": "Замените os.system() на subprocess.run([...], shell=False).",
-    "SAST006": "Используйте параметризованный запрос: cursor.execute('SELECT ... WHERE id = ?', (user_id,)).",
-    "LLM001": "Изолируйте пользовательский ввод в отдельном сообщении role='user' или оберните в чёткие разделители с валидацией.",
+    "SEC001": "Remove the AWS key from code, revoke it in IAM, and use os.getenv('AWS_ACCESS_KEY_ID').",
+    "SEC002": "Revoke the GitHub token in account settings and pass it via Secrets / os.getenv('GITHUB_TOKEN').",
+    "SEC003": "Remove the OpenAI/LLM key from source code and load it via os.getenv('OPENAI_API_KEY').",
+    "SEC004": "Remove the Google/Gemini key from source code and load it via os.getenv('GEMINI_API_KEY').",
+    "SEC005": "Move the private key out of the repository into a secure secrets manager.",
+    "SEC006": "Regenerate the bot token via @BotFather and store it in .env / os.getenv('BOT_TOKEN').",
+    "SEC007": "Move the hardcoded secret value into environment variables (.env).",
+    "SAST001": "Replace eval()/exec() with ast.literal_eval() or an explicit allowlist of operations.",
+    "SAST002": "Replace pickle.loads() with safe serialization such as json.loads().",
+    "SAST003": "Replace yaml.load(...) with yaml.safe_load(...).",
+    "SAST004": "Remove shell=True and pass arguments as a list: subprocess.run(['cmd', arg], shell=False).",
+    "SAST005": "Replace os.system() with subprocess.run([...], shell=False).",
+    "SAST006": "Use parameterized queries: cursor.execute('SELECT ... WHERE id = ?', (user_id,)).",
+    "LLM001": "Isolate untrusted user input in a separate role='user' message or wrap it with strict delimiters and validation.",
 }
 
 

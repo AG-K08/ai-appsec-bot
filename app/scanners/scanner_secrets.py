@@ -59,6 +59,7 @@ PLACEHOLDER_HINTS = {
     "****",
     "<your",
     "${",
+    "{",
 }
 
 IGNORED_DIRS = {".git", "__pycache__", ".venv", "venv", "node_modules", ".pytest_cache"}

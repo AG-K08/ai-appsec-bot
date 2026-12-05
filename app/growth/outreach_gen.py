@@ -16,6 +16,7 @@ def generate_outreach_email(lead: Dict[str, Any]) -> str:
 
     subject = f"Quick security heads-up on {repo_name} ({title})"
 
+    sev = str(top_finding["severity"]).replace("Severity.", "")
     body = f"""### Target: `{repo_name}`
 - **Owner:** `{lead.get('owner', '')}` | **Stars:** {lead.get('stars', 0)}
 - **Contacts:** Email: `{lead.get('email') or 'N/A'}` | X: `{lead.get('twitter') or 'N/A'}` | Blog: `{lead.get('blog') or 'N/A'}`
@@ -26,7 +27,7 @@ def generate_outreach_email(lead: Dict[str, Any]) -> str:
 ```text
 Hi {first_name},
 
-I ran a static security check on {repo_name} while testing my AI AppSec scanner and spotted a {top_finding['severity']} issue ({rule_id}: {title}) in `{file_loc}`:
+I ran a static security check on {repo_name} while testing my AI AppSec scanner and spotted a {sev} issue ({rule_id}: {title}) in `{file_loc}`:
 
   {snippet}
 
