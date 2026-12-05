@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI AppSec Bot — Ship AI Agents & MCP Servers Without Security Leaks</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #131a26;
+      --border: #232f45;
+      --text: #e6edf7;
+      --muted: #93a4bd;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+    .container { max-width: 980px; margin: 0 auto; }
+    header { text-align: center; padding: 2.5rem 0 2rem; }
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    h1 { font-size: 2.4rem; line-height: 1.2; margin-bottom: 1rem; }
+    .subtitle { color: var(--muted); font-size: 1.1rem; max-width: 680px; margin: 0 auto 1.8rem; }
+    .cta-row { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-block;
+      padding: 0.75rem 1.4rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--card);
+    }
+    .btn-primary { background: var(--accent); color: #07111f; border-color: var(--accent); }
+    .section { margin: 3rem 0; }
+    h2 { font-size: 1.5rem; margin-bottom: 1rem; }
+    .report-box {
+      background: #0d131d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88rem;
+    }
+    .sev-crit { color: var(--red); font-weight: 700; }
+    .sev-ok { color: var(--green); font-weight: 700; }
+    .pricing { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.2rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card.featured { border-color: var(--accent); }
+    .price { font-size: 2rem; font-weight: 700; margin: 0.5rem 0 1rem; }
+    ul { list-style: none; margin-bottom: 1.5rem; color: var(--muted); }
+    li { margin-bottom: 0.5rem; }
+    li::before { content: "✓ "; color: var(--green); font-weight: 700; }
+    footer { text-align: center; color: var(--muted); font-size: 0.9rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">For AI Agent, MCP Server & FastAPI Founders</span>
+      <h1>Autonomous GitHub Security Audit &amp; Patch Bot</h1>
+      <p class="subtitle">
+        Catch leaked API keys, SQL/Command injections, and OWASP LLM prompt injections before your launch — with zero-hallucination AST scanning and ready-to-merge fixes.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://t.me/And_gk" target="_blank">Request Free Scan (Telegram)</a>
+        <a class="btn" href="mailto:mznxncbv888@gmail.com?subject=Free%20AppSec%20Scan">Email: mznxncbv888@gmail.com</a>
+        <a class="btn" href="#pricing">View Pricing</a>
+      </div>
+    </header>
+
+    <section class="section">
+      <h2>Sample Audit Output (Real Catch Rate)</h2>
+      <div class="report-box">
+<pre># AI AppSec Bot — Security Audit Report
+Files scanned: 1 | Findings: 8 (Secrets masked automatically)
+
+[<span class="sev-crit">CRITICAL</span>] SEC001  vuln_sample.py:8   AWS Access Key ID (AKIA****MPLE)
+[<span class="sev-crit">CRITICAL</span>] SEC002  vuln_sample.py:9   GitHub PAT (ghp_****1234)
+[<span class="sev-crit">CRITICAL</span>] SAST006 vuln_sample.py:14  SQL Injection in cursor.execute(f"...")
+[<span class="sev-crit">CRITICAL</span>] SAST004 vuln_sample.py:19  OS Command Injection (shell=True)
+[HIGH]     SAST001 vuln_sample.py:23  Dangerous eval() call
+[MEDIUM]   LLM001  vuln_sample.py:35  OWASP LLM01 Prompt Injection in template
+
+<span class="sev-ok">Fix ready:</span> Parameterized queries, SafeLoader, env vars, and isolated user role prompts.</pre>
+      </div>
+    </section>
+
+    <section id="pricing" class="section">
+      <h2>Productized Security — No Subscriptions Required</h2>
+      <div class="pricing">
+        <div class="card">
+          <div>
+            <h3>Free Scan</h3>
+            <div class="price">$0</div>
+            <ul>
+              <li>1 public repo or Pull Request</li>
+              <li>Top-3 critical findings report</li>
+              <li>Masked secrets &amp; fix hints</li>
+            </ul>
+          </div>
+          <a class="btn" href="https://t.me/And_gk" target="_blank">Get Free Scan</a>
+        </div>
+
+        <div class="card featured">
+          <div>
+            <h3>Pre-Launch Security Audit</h3>
+            <div class="price">$149</div>
+            <ul>
+              <li>Full private repository audit</li>
+              <li>LLM prompt injection &amp; MCP review</li>
+              <li>Ready-to-merge Pull Request with fixes</li>
+              <li>Manual verification by AppSec engineer</li>
+            </ul>
+          </div>
+          <a class="btn btn-primary" href="https://t.me/And_gk" target="_blank">Book Audit ($149)</a>
+        </div>
+
+        <div class="card">
+          <div>
+            <h3>CI/CD Guard Setup</h3>
+            <div class="price">$299</div>
+            <ul>
+              <li>Everything in Pre-Launch Audit</li>
+              <li>10-line GitHub Action on your infra</li>
+              <li>Automatic PR checks on every commit</li>
+              <li>Custom OWASP / LLM ruleset</li>
+            </ul>
+          </div>
+          <a class="btn" href="https://t.me/And_gk" target="_blank">Setup Guard ($299)</a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>Accepted payments: USDT (TRC-20 / TON) &amp; Freelance Invoice. Contact: <a href="https://t.me/And_gk" style="color: var(--accent);">@And_gk (Telegram)</a> · <a href="mailto:mznxncbv888@gmail.com" style="color: var(--accent);">mznxncbv888@gmail.com</a></p>
+    </footer>
+  </div>
+</body>
+</html>

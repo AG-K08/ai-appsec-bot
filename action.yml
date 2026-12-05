@@ -1,0 +1,41 @@
+name: "AI AppSec Bot — Autonomous Security Audit"
+description: "Zero-cost two-tier AppSec scanner (Secrets, Python AST SAST, OWASP LLM01) with AI patch suggestions."
+author: "Andrey (@And_gk)"
+inputs:
+  target_path:
+    description: "Path to scan inside the repository"
+    required: false
+    default: "."
+  fail_on_critical:
+    description: "Fail the workflow if CRITICAL or HIGH findings are detected"
+    required: false
+    default: "true"
+  gemini_api_key:
+    description: "Optional Gemini API Key for AI patch generation"
+    required: false
+    default: ""
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install AI AppSec Bot dependencies
+      shell: bash
+      run: pip install -r "${{ github.action_path }}/requirements.txt"
+
+    - name: Run Static & AI AppSec Audit
+      shell: bash
+      env:
+        GEMINI_API_KEY: ${{ inputs.gemini_api_key }}
+      run: |
+        FLAGS="--path ${{ inputs.target_path }} --format markdown"
+        if [ "${{ inputs.fail_on_critical }}" = "true" ]; then
+          FLAGS="$FLAGS --fail-on-critical"
+        fi
+        if [ -z "$GEMINI_API_KEY" ]; then
+          FLAGS="$FLAGS --no-ai"
+        fi
+        PYTHONPATH="${{ github.action_path }}" python -m app.cli $FLAGS

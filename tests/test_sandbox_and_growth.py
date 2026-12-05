@@ -1,0 +1,55 @@
+import asyncio
+import os
+import sys
+
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT_DIR not in sys.path:
+    sys.path.insert(0, ROOT_DIR)
+
+from app.engine import run_audit
+from app.growth.outreach_gen import generate_outreach_email
+
+
+def test_sandbox_does_not_execute_malicious_code(tmp_path):
+    """Гарантирует, что статический аудит не исполняет вредоносный setup.py."""
+    marker = tmp_path / "pwned_marker.txt"
+    malicious_setup = tmp_path / "setup.py"
+    malicious_setup.write_text(
+        f"open({str(marker)!r}, 'w').write('PWNED')\n"
+        "eval('__import__(\"os\").system(\"whoami\")')\n",
+        encoding="utf-8",
+    )
+
+    report = asyncio.run(run_audit(str(tmp_path), use_ai=False))
+    assert not marker.exists(), "Вредоносный код был исполнен во время сканирования!"
+    assert any(f.rule_id == "SAST001" for f in report.findings)
+
+
+def test_outreach_email_generation_masks_secrets():
+    mock_lead = {
+        "repo_full_name": "founder/cool-mcp-server",
+        "html_url": "https://github.com/founder/cool-mcp-server",
+        "stars": 24,
+        "owner": "founder",
+        "author_name": "Alex Founder",
+        "email": "alex@example.com",
+        "twitter": "alex_dev",
+        "blog": None,
+        "top_findings": [
+            {
+                "rule_id": "SEC003",
+                "title": "OpenAI / LLM API Key",
+                "severity": "CRITICAL",
+                "file_path": "server.py",
+                "line": 12,
+                "snippet": "OPENAI_API_KEY = 'sk-p****1234'",
+                "suggested_patch": "Use os.getenv('OPENAI_API_KEY')",
+            }
+        ],
+    }
+    email_md = generate_outreach_email(mock_lead)
+    assert "Hi Alex," in email_md
+    assert "founder/cool-mcp-server" in email_md
+    assert "server.py:12" in email_md
+    assert "sk-p****1234" in email_md
+    assert "didn't open a public GitHub issue" in email_md
