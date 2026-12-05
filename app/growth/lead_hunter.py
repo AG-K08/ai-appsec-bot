@@ -16,7 +16,16 @@ from app.growth.outreach_gen import save_outreach_drafts
 
 load_dotenv()
 
-DEFAULT_TOPICS = ["mcp-server", "ai-agent", "langchain", "fastapi", "rag", "openai"]
+DEFAULT_TOPICS = [
+    "mcp-server",
+    "ai-agent",
+    "langchain",
+    "fastapi",
+    "rag",
+    "openai",
+    "langgraph",
+    "crewai",
+]
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LEADS_JSON_PATH = os.path.join(BASE_DIR, "data", "leads_report.json")
 OUTREACH_MD_PATH = os.path.join(BASE_DIR, "data", "outreach_drafts.md")
@@ -86,20 +95,27 @@ async def fetch_owner_profile(owner_login: str) -> Dict[str, Optional[str]]:
 
 
 def _extract_git_commit_author(repo_dir: str) -> Dict[str, Optional[str]]:
-    """Читает имя и email последнего коммита локально (без исполнения кода)."""
+    """Читает имя и не-noreply email из последних 15 коммитов локально (без исполнения кода)."""
     try:
         res = subprocess.run(
-            ["git", "-C", repo_dir, "log", "-1", "--format=%an|%ae"],
+            ["git", "-C", repo_dir, "log", "-n", "15", "--format=%an|%ae"],
             capture_output=True,
             text=True,
             timeout=10,
             check=False,
         )
-        if res.returncode == 0 and "|" in res.stdout:
-            name, email = res.stdout.strip().split("|", 1)
-            if "noreply.github.com" in email:
-                email = ""
-            return {"name": name or None, "email": email or None}
+        if res.returncode == 0 and res.stdout.strip():
+            fallback_name: Optional[str] = None
+            for line in res.stdout.strip().splitlines():
+                if "|" not in line:
+                    continue
+                name, email = line.split("|", 1)
+                name, email = name.strip(), email.strip()
+                if not fallback_name and name:
+                    fallback_name = name
+                if email and "noreply.github.com" not in email.lower():
+                    return {"name": name or fallback_name, "email": email}
+            return {"name": fallback_name, "email": None}
     except Exception:
         pass
     return {"name": None, "email": None}
@@ -131,7 +147,7 @@ async def clone_and_audit_sandbox(repo: Dict[str, Any], use_ai: bool = False) ->
                     "git",
                     "clone",
                     "--depth",
-                    "1",
+                    "15",
                     "--single-branch",
                     "--quiet",
                     "-c",
@@ -190,7 +206,7 @@ async def run_growth_loop(
     use_ai: bool = False,
 ) -> Dict[str, Any]:
     """Полный цикл: поиск свежих репо -> изолированный аудит -> сохранение лидов и писем."""
-    repos = await search_fresh_repos(days_back=days_back, per_topic=4)
+    repos = await search_fresh_repos(days_back=days_back, per_topic=8)
     print(f"Найдено свежих кандидатов на GitHub: {len(repos)}. Аудируем до {limit} в песочнице...")
 
     leads: List[Dict[str, Any]] = []
