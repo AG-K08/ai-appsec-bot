@@ -267,6 +267,36 @@ async def handle_update(token: str, update: Dict[str, Any], crypto: CryptoBotCli
 
     if text.startswith("/start") or text.startswith("/menu"):
         USER_STATE.pop(chat_id, None)
+        parts = text.split(maxsplit=1)
+        start_param = parts[1].strip() if len(parts) > 1 else ""
+
+        if start_param == "free_scan":
+            USER_STATE[chat_id] = "awaiting_free_repo"
+            await tg_api_call(
+                token,
+                "sendMessage",
+                {
+                    "chat_id": chat_id,
+                    "text": "🔍 **Free Scan ($0)**\nSend a public GitHub repository URL (e.g. `https://github.com/owner/repo`):",
+                    "parse_mode": "Markdown",
+                },
+            )
+            return
+
+        if start_param in PLANS:
+            plan = PLANS[start_param]
+            await tg_api_call(
+                token,
+                "sendMessage",
+                {
+                    "chat_id": chat_id,
+                    "text": f"**{plan['title']} (${int(plan['price'])})**\n\n{plan['description']}\n\nSelect payment method:",
+                    "parse_mode": "Markdown",
+                    "reply_markup": payment_method_keyboard(start_param),
+                },
+            )
+            return
+
         await tg_api_call(
             token,
             "sendMessage",

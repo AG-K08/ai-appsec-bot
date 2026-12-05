@@ -7,7 +7,7 @@ if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
 from app.payments.cryptobot import CryptoBotClient
-from app.telegram_bot import main_menu_keyboard, parse_github_repo_url, payment_method_keyboard
+from app.telegram_bot import handle_update, main_menu_keyboard, parse_github_repo_url, payment_method_keyboard
 
 
 def test_parse_github_repo_url_prevents_ssrf():
@@ -36,3 +36,22 @@ def test_cryptobot_unconfigured_returns_none():
     assert res is None
     status = asyncio.run(client.get_invoice_status(12345))
     assert status is None
+
+
+def test_deeplink_start_opens_payment_directly(monkeypatch):
+    sent_calls = []
+
+    async def fake_tg_api(token, method, payload):
+        sent_calls.append((method, payload))
+        return {"ok": True}
+
+    monkeypatch.setattr("app.telegram_bot.tg_api_call", fake_tg_api)
+    crypto = CryptoBotClient(api_token="")
+    update = {"message": {"chat": {"id": 999}, "text": "/start audit_149", "from": {"username": "tester"}}}
+    asyncio.run(handle_update("fake_token", update, crypto))
+
+    assert len(sent_calls) == 1
+    method, payload = sent_calls[0]
+    assert method == "sendMessage"
+    assert "Pre-Launch Security Audit ($149)" in payload["text"]
+    assert "reply_markup" in payload
