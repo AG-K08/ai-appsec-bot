@@ -6,7 +6,9 @@ ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
+from app.cli import extract_pr_number_from_event
 from app.engine import run_audit
+from app.growth.auto_outreach import is_valid_target_email
 from app.growth.lead_hunter import _is_production_finding
 from app.growth.outreach_gen import generate_outreach_email
 
@@ -63,3 +65,18 @@ def test_production_path_filter_excludes_tests_and_benchmarks():
     assert _is_production_finding("tests/test_skm.py") is False
     assert _is_production_finding("benchmarks/bird_minidev_2026.py") is False
     assert _is_production_finding("examples/demo.py") is False
+
+
+def test_email_domain_filter_blocks_invalid_and_local():
+    assert is_valid_target_email("founder@startup.ai") is True
+    assert is_valid_target_email("agent@example.invalid") is False
+    assert is_valid_target_email("user@Mac.lan") is False
+    assert is_valid_target_email("noreply@company.com") is False
+    assert is_valid_target_email("dev@localhost") is False
+
+
+def test_extract_pr_number_from_github_event(tmp_path):
+    ev = tmp_path / "event.json"
+    ev.write_text('{"pull_request": {"number": 42}}', encoding="utf-8")
+    assert extract_pr_number_from_event(str(ev)) == 42
+    assert extract_pr_number_from_event(str(tmp_path / "missing.json")) is None

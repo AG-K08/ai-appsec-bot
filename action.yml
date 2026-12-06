@@ -30,8 +30,9 @@ runs:
       shell: bash
       env:
         GEMINI_API_KEY: ${{ inputs.gemini_api_key }}
+        GITHUB_TOKEN: ${{ github.token }}
       run: |
-        FLAGS="--path ${{ inputs.target_path }} --format markdown"
+        FLAGS="--path ${{ inputs.target_path }} --format markdown --post-pr-comment"
         if [ "${{ inputs.fail_on_critical }}" = "true" ]; then
           FLAGS="$FLAGS --fail-on-critical"
         fi
