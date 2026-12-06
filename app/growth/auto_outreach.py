@@ -100,7 +100,9 @@ If you'd like an automated AppSec guard on every Pull Request (or a full pre-lau
 
 Best,
 Andrey
-AI AppSec Bot | Telegram: @And_gk | Email: mznxncbv888@gmail.com
+AI AppSec Bot | https://ag-k08.github.io/ai-appsec-bot/ | Telegram: @And_gk | Email: mznxncbv888@gmail.com
+
+If you'd prefer not to receive security notes like this, just reply "stop" and I won't reach out again.
 """
     with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as tf:
         tf.write(body)
@@ -130,6 +132,7 @@ AI AppSec Bot | Telegram: @And_gk | Email: mznxncbv888@gmail.com
 async def run_until_target(target_total: int = 100, days_back: int = 60, max_pages: int = 10) -> None:
     state = load_state()
     sent_emails: Set[str] = set(state.get("sent_emails", []))
+    opt_out_emails: Set[str] = set(state.get("opt_out_emails", []))
     scanned_repos: Set[str] = set(state.get("scanned_repos", []))
     delivered_count: int = int(state.get("delivered_count", len(sent_emails)))
     gmail_bin = shutil.which("gmail") or "gmail"
@@ -162,7 +165,7 @@ async def run_until_target(target_total: int = 100, days_back: int = 60, max_pag
                 continue
 
             email = (lead.get("email") or "").strip()
-            if not is_valid_target_email(email) or email in sent_emails:
+            if not is_valid_target_email(email) or email in sent_emails or email.lower() in opt_out_emails:
                 continue
 
             status = send_via_gmail_cli(lead, gmail_bin)

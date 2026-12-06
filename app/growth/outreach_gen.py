@@ -39,7 +39,9 @@ If you'd like an automated AppSec guard on every Pull Request (or a full pre-lau
 
 Best,
 Andrey
-AI AppSec Bot | Telegram: @And_gk | Email: mznxncbv888@gmail.com
+AI AppSec Bot | https://ag-k08.github.io/ai-appsec-bot/ | Telegram: @And_gk | Email: mznxncbv888@gmail.com
+
+If you'd prefer not to receive security notes like this, just reply "stop" and I won't reach out again.
 ```
 """
     return body

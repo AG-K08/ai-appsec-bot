@@ -9,8 +9,10 @@ if ROOT_DIR not in sys.path:
 from app.cli import extract_pr_number_from_event
 from app.engine import run_audit
 from app.growth.auto_outreach import is_valid_target_email
-from app.growth.lead_hunter import _is_production_finding
+from app.growth.inbox_monitor import extract_email, is_opt_out_message
+from app.growth.lead_hunter import _is_production_finding, prioritize_findings
 from app.growth.outreach_gen import generate_outreach_email
+from app.models import Finding, FindingCategory, Severity
 
 
 def test_sandbox_does_not_execute_malicious_code(tmp_path):
@@ -57,6 +59,8 @@ def test_outreach_email_generation_masks_secrets():
     assert "server.py:12" in email_md
     assert "sk-p****1234" in email_md
     assert "didn't open a public GitHub issue" in email_md
+    assert "https://ag-k08.github.io/ai-appsec-bot/" in email_md
+    assert 'reply "stop"' in email_md
 
 
 def test_production_path_filter_excludes_tests_and_benchmarks():
@@ -80,3 +84,18 @@ def test_extract_pr_number_from_github_event(tmp_path):
     ev.write_text('{"pull_request": {"number": 42}}', encoding="utf-8")
     assert extract_pr_number_from_event(str(ev)) == 42
     assert extract_pr_number_from_event(str(tmp_path / "missing.json")) is None
+
+
+def test_prioritize_findings_puts_secrets_and_rce_first():
+    f_sqli = Finding(rule_id="SAST006", title="SQLi", severity=Severity.CRITICAL, category=FindingCategory.SAST, file_path="a.py", line=10, description="x")
+    f_sec = Finding(rule_id="SEC003", title="Key", severity=Severity.CRITICAL, category=FindingCategory.SECRET, file_path="b.py", line=1, description="y")
+    f_rce = Finding(rule_id="SAST004", title="RCE", severity=Severity.CRITICAL, category=FindingCategory.SAST, file_path="c.py", line=5, description="z")
+    ordered = prioritize_findings([f_sqli, f_rce, f_sec])
+    assert [f.rule_id for f in ordered] == ["SEC003", "SAST004", "SAST006"]
+
+
+def test_inbox_monitor_opt_out_detection():
+    assert is_opt_out_message("Please stop emailing me") is True
+    assert is_opt_out_message("Unsubscribe from this list") is True
+    assert is_opt_out_message("Thanks, fixed it! How much for audit?") is False
+    assert extract_email("John Doe <John@Startup.io>") == "john@startup.io"

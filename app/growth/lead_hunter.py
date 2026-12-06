@@ -46,6 +46,7 @@ async def search_fresh_repos(
     topics: Optional[List[str]] = None,
     days_back: int = 30,
     per_topic: int = 5,
+    page: int = 1,
 ) -> List[Dict[str, Any]]:
     """Ищет свежие Python-репозитории с 5..100 звёздами через GitHub Search API."""
     topics = topics or DEFAULT_TOPICS
@@ -59,7 +60,8 @@ async def search_fresh_repos(
             url = "https://api.github.com/search/repositories"
             try:
                 resp = await client.get(
-                    url, params={"q": query, "sort": "stars", "order": "desc", "per_page": per_topic}
+                    url,
+                    params={"q": query, "sort": "stars", "order": "desc", "per_page": per_topic, "page": page},
                 )
                 if resp.status_code != 200:
                     print(f"[GitHub Search] topic='{topic}' status={resp.status_code}")
@@ -129,7 +131,34 @@ def _is_production_finding(file_path: str) -> bool:
     return not any(norm.startswith(p) or f"/{p}" in norm or f"\\{p}" in norm for p in NON_PROD_PATH_PARTS)
 
 
-async def clone_and_audit_sandbox(repo: Dict[str, Any], use_ai: bool = False) -> Optional[Dict[str, Any]]:
+RULE_PRIORITY = {
+    "SEC001": 0,
+    "SEC002": 0,
+    "SEC003": 0,
+    "SEC004": 0,
+    "SEC005": 0,
+    "SEC006": 0,
+    "SEC007": 1,
+    "SAST004": 2,
+    "SAST005": 2,
+    "SAST001": 3,
+    "SAST002": 4,
+    "SAST003": 4,
+    "SAST006": 5,
+    "LLM001": 6,
+}
+
+
+def prioritize_findings(findings: List[Any]) -> List[Any]:
+    """Сортирует находки по реальной ценности для фаундера (секреты и RCE первыми)."""
+    return sorted(findings, key=lambda f: (RULE_PRIORITY.get(f.rule_id, 9), f.file_path, f.line))
+
+
+async def clone_and_audit_sandbox(
+    repo: Dict[str, Any],
+    use_ai: bool = False,
+    strict_profile_email: bool = True,
+) -> Optional[Dict[str, Any]]:
     """Клонирует репозиторий в песочницу (--depth 1, без хуков) и запускает статический аудит."""
     clone_url = repo.get("clone_url")
     full_name = repo.get("full_name", "")
@@ -142,12 +171,13 @@ async def clone_and_audit_sandbox(repo: Dict[str, Any], use_ai: bool = False) ->
     git_env["GIT_TERMINAL_PROMPT"] = "0"
     with tempfile.TemporaryDirectory(prefix="appsec_sandbox_", ignore_cleanup_errors=True) as tmpdir:
         try:
+            depth = "1" if strict_profile_email else "15"
             proc = subprocess.run(
                 [
                     "git",
                     "clone",
                     "--depth",
-                    "15",
+                    depth,
                     "--single-branch",
                     "--quiet",
                     "-c",
@@ -165,18 +195,24 @@ async def clone_and_audit_sandbox(repo: Dict[str, Any], use_ai: bool = False) ->
                 return None
 
             report = await run_audit(tmpdir, use_ai=use_ai)
-            high_crit = [
-                f
-                for f in report.findings
-                if f.severity.value in {"CRITICAL", "HIGH"} and _is_production_finding(f.file_path)
-            ]
+            high_crit = prioritize_findings(
+                [
+                    f
+                    for f in report.findings
+                    if f.severity.value in {"CRITICAL", "HIGH"} and _is_production_finding(f.file_path)
+                ]
+            )
             if not high_crit:
                 return None
 
-            git_author = _extract_git_author_safe(tmpdir)
             profile = await fetch_owner_profile(owner_login)
-            email = profile.get("email") or git_author.get("email")
-            author_name = profile.get("name") or git_author.get("name") or owner_login
+            if strict_profile_email:
+                email = profile.get("email")
+                author_name = profile.get("name") or owner_login
+            else:
+                git_author = _extract_git_author_safe(tmpdir)
+                email = profile.get("email") or git_author.get("email")
+                author_name = profile.get("name") or git_author.get("name") or owner_login
 
             return {
                 "repo_full_name": full_name,
@@ -204,9 +240,10 @@ async def run_growth_loop(
     limit: int = 5,
     days_back: int = 30,
     use_ai: bool = False,
+    page: int = 1,
 ) -> Dict[str, Any]:
     """Полный цикл: поиск свежих репо -> изолированный аудит -> сохранение лидов и писем."""
-    repos = await search_fresh_repos(days_back=days_back, per_topic=8)
+    repos = await search_fresh_repos(days_back=days_back, per_topic=8, page=page)
     print(f"Найдено свежих кандидатов на GitHub: {len(repos)}. Аудируем до {limit} в песочнице...")
 
     leads: List[Dict[str, Any]] = []
@@ -251,10 +288,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="AI AppSec Bot — GitHub Lead Hunter")
     parser.add_argument("--limit", type=int, default=5, help="Макс. число репозиториев для аудита")
     parser.add_argument("--days", type=int, default=30, help="Глубина поиска в днях")
+    parser.add_argument("--page", type=int, default=1, help="Страница результатов GitHub Search API")
     parser.add_argument("--use-ai", action="store_true", help="Включить Gemini AI для патчей")
     args = parser.parse_args()
 
-    res = asyncio.run(run_growth_loop(limit=args.limit, days_back=args.days, use_ai=args.use_ai))
+    res = asyncio.run(run_growth_loop(limit=args.limit, days_back=args.days, use_ai=args.use_ai, page=args.page))
     print("Итог Growth Loop:", json.dumps(res, ensure_ascii=False, indent=2))
     return 0
 
